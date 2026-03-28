@@ -20,11 +20,11 @@ public class Main extends ApplicationAdapter {
     private Animation<TextureRegion> idleAnim;
     private Animation<TextureRegion> runAnim;
     private Animation<TextureRegion> attackAnim;
-    private Animation<TextureRegion> currentAnim; // La que se está mostrando ahora
+    private Animation<TextureRegion> currentAnim; // CURRENT ANIMATION
 
-    private Texture layer1, layer2, layer3; // Atrás, Medio, Frente
-    private float x1 = 0, x2 = 0, x3 = 0;   // Posiciones individuales
-    private float vx = 0;
+    private Texture layer1, layer2, layer3; // BACK / MIDDLE / FRONT
+    private float x1 = 0, x2 = 0, x3 = 0;
+    private float vx = 0; // VELOCIDAD EN X
     private final float SPEED = 200f;
     private boolean mirandoDerecha = true;
 
@@ -46,10 +46,10 @@ public class Main extends ApplicationAdapter {
         TextureRegion[][] tmp = TextureRegion.split(spriteSheet, 32, 32);
 
         // Ajustamos las animaciones (Fila 0: Idle, 1: Walk, 2: Run, 3: Attack)
-        idleAnim = crearAnimacion(tmp[0], 4, 0.15f); // Asumimos idle en fila 0
-        walkAnim = crearAnimacion(tmp[1], 6, 0.1f);
-        runAnim = crearAnimacion(tmp[2], 8, 0.08f);
-        attackAnim = crearAnimacion(tmp[3], 10, 0.07f);
+        idleAnim = createAnimation(tmp[0], 4, 0.15f);
+        walkAnim = createAnimation(tmp[1], 6, 0.1f);
+        runAnim = createAnimation(tmp[2], 4, 0.08f);
+        attackAnim = createAnimation(tmp[3], 7, 0.07f);
 
         currentAnim = idleAnim;
     }
@@ -59,7 +59,7 @@ public class Main extends ApplicationAdapter {
         float delta = Gdx.graphics.getDeltaTime();
         stateTime += delta;
 
-        // 1. LÓGICA DE MOVIMIENTO Y TECLADO
+        // MOVEMENT
         vx = 0;
         if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.LEFT)) {
             vx = -SPEED;
@@ -73,53 +73,56 @@ public class Main extends ApplicationAdapter {
             currentAnim = attackAnim;
         } else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.R)) {
             currentAnim = runAnim;
-            vx = mirandoDerecha ? SPEED * 2 : -SPEED * 2; // Corre más rápido
+            vx = mirandoDerecha ? SPEED * 2 : -SPEED * 2;
         } else {
             currentAnim = idleAnim;
         }
 
-        // 2. ACTUALIZAR FONDOS (Parallax)
+        // UPDATE BACKGROUND (Parallax)
         x1 += vx * 0.1f * delta;
         x2 += vx * 0.4f * delta;
         x3 += vx * 0.9f * delta;
 
-        // 3. DIBUJAR TODO
+        // DRAW ALL
         ScreenUtils.clear(0, 0, 0, 1);
         batch.begin();
 
-        dibujarFondo(layer1, x1);
-        dibujarFondo(layer2, x2);
-        dibujarFondo(layer3, x3);
+        drawBackground(layer1, x1);
+        drawBackground(layer2, x2);
+        drawBackground(layer3, x3);
 
-        TextureRegion frame = currentAnim.getKeyFrame(stateTime, true);
+        TextureRegion currentFrame = currentAnim.getKeyFrame(stateTime, true);
 
-        // Lógica para girar el personaje
+        // Calculamos el centro horizontal
+        float charWidth = 96; // 32 * 3 (escala)
+        float charHeight = 96;
+        float posX = (Gdx.graphics.getWidth() - charWidth) / 2f;
+        float posY = 50; // Ajusta este valor para que pise el "suelo" de tu textura layer3
+
         if (mirandoDerecha) {
-            batch.draw(frame, 200, 100, 96, 96);
+            batch.draw(currentFrame, posX, posY, charWidth, charHeight);
         } else {
-            // Dibujamos con escalaX = -3 para invertirlo (el original es 32px, 32*-3 = -96)
-            batch.draw(frame, 200, 100, 0, 0, 32, 32, -3, 3, 0);
+            batch.draw(currentFrame, posX + charWidth, posY, -charWidth, charHeight);
         }
 
         batch.end();
     }
 
-    private void dibujarFondo(Texture tex, float posX) {
-        // Calculamos cuánto de la textura necesitamos ver para que llene la pantalla
-        // manteniendo la proporción original de la imagen.
+    private void drawBackground(Texture tex, float posX) {
         float worldWidth = Gdx.graphics.getWidth();
-        float worldHeight = Gdx.graphics.getHeight();
+        float viewHeight = Gdx.graphics.getHeight() * 0.8f; // Usar solo el 60% de la altura de la pantalla
+        float yOffset = 20; // Un pequeño margen desde el fondo de la pantalla
 
         batch.draw(tex,
-            0, 0,                      // Posición en pantalla
-            worldWidth, worldHeight,   // Tamaño en pantalla (estirar a toda la ventana)
-            (int)posX, 0,              // Inicio del recorte en la textura (X variable para el scroll)
-            tex.getWidth(), tex.getHeight(), // Tamaño del recorte (usamos el tamaño REAL de la imagen)
-            false, false               // No invertir
+            0, yOffset,                // Empieza un poco arriba del borde inferior
+            worldWidth, viewHeight,    // Altura controlada, no toda la pantalla
+            (int)posX, 0,
+            tex.getWidth(), tex.getHeight(),
+            false, false
         );
     }
 
-    private Animation<TextureRegion> crearAnimacion(TextureRegion[] fila, int frames, float velocidad) {
+    private Animation<TextureRegion> createAnimation(TextureRegion[] fila, int frames, float velocidad) {
         TextureRegion[] animFrames = new TextureRegion[frames];
         for (int i = 0; i < frames; i++) animFrames[i] = fila[i];
         return new Animation<>(velocidad, animFrames);
