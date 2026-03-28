@@ -9,13 +9,10 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
     private SpriteBatch batch;
     private Texture spriteSheet;
     private float stateTime;
-
-    // Definimos las animaciones
     private Animation<TextureRegion> walkAnim;
     private Animation<TextureRegion> idleAnim;
     private Animation<TextureRegion> runAnim;
@@ -93,11 +90,10 @@ public class Main extends ApplicationAdapter {
 
         TextureRegion currentFrame = currentAnim.getKeyFrame(stateTime, true);
 
-        // Calculamos el centro horizontal
-        float charWidth = 96; // 32 * 3 (escala)
+        float charWidth = 96;
         float charHeight = 96;
         float posX = (Gdx.graphics.getWidth() - charWidth) / 2f;
-        float posY = 50; // Ajusta este valor para que pise el "suelo" de tu textura layer3
+        float posY = 40;
 
         if (mirandoDerecha) {
             batch.draw(currentFrame, posX, posY, charWidth, charHeight);
@@ -110,12 +106,12 @@ public class Main extends ApplicationAdapter {
 
     private void drawBackground(Texture tex, float posX) {
         float worldWidth = Gdx.graphics.getWidth();
-        float viewHeight = Gdx.graphics.getHeight() * 0.8f; // Usar solo el 60% de la altura de la pantalla
-        float yOffset = 20; // Un pequeño margen desde el fondo de la pantalla
+        float viewHeight = Gdx.graphics.getHeight() * 0.8f;
+        float yOffset = 20;
 
         batch.draw(tex,
-            0, yOffset,                // Empieza un poco arriba del borde inferior
-            worldWidth, viewHeight,    // Altura controlada, no toda la pantalla
+            0, yOffset,
+            worldWidth, viewHeight,
             (int)posX, 0,
             tex.getWidth(), tex.getHeight(),
             false, false
